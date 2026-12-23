@@ -1,0 +1,47 @@
+{
+  "id": "hulk",
+  "name": "Hulk",
+  "sheet": "sheet.png",
+  "frameWidth": 80,
+  "frameHeight": 64,
+  "anchor": [40, 60],
+  "headTop": 45,
+  "bubbleLift": 13,
+  "signatureIncludesEntrance": true,
+  "frames": ["idle0", "idle1", "idle2", "blink", "jump", "land", "windup", "smash", "roar0", "roar1"],
+  "states": {
+    "idle": {
+      "loop": true,
+      "sequence": [["idle0", 420], ["idle1", 420], ["idle2", 420], ["idle1", 420], ["idle0", 420], ["blink", 140]]
+    },
+    "entrance": {
+      "poster": "land",
+      "sequence": [["jump", 620], ["land", 330]],
+      "motion": [{ "t": 0, "x": 30, "y": "top" }, { "t": 620, "x": 0, "y": 0, "ease": "in" }],
+      "cues": [
+        { "t": 620, "shake": 2 },
+        { "t": 620, "particles": { "at": [0, -1], "count": 14, "colors": ["#8f9ac0", "#5d6890"], "speed": 50, "angle": [180, 360], "gravity": 80, "life": 480 } }
+      ]
+    },
+    "action": {
+      "poster": "smash",
+      "sequence": [["windup", 420], ["smash", 700]],
+      "motion": [{ "t": 0, "x": 0, "y": 0 }, { "t": 260, "x": 0, "y": -9, "ease": "out" }, { "t": 420, "x": 0, "y": 0, "ease": "in" }],
+      "cues": [
+        { "t": 420, "sound": "smash" },
+        { "t": 420, "shake": 3 },
+        { "t": 420, "ring": { "at": [0, -1], "radius": 44, "color": "#93dc62", "duration": 420 } },
+        { "t": 420, "particles": { "at": [-15, -2], "count": 16, "colors": ["#93dc62", "#55b03c", "#d9ffb0"], "speed": 80, "angle": [190, 350], "gravity": 110, "life": 700 } },
+        { "t": 420, "particles": { "at": [15, -2], "count": 16, "colors": ["#93dc62", "#55b03c", "#8f9ac0"], "speed": 80, "angle": [190, 350], "gravity": 110, "life": 700 } }
+      ]
+    },
+    "reaction": {
+      "poster": "roar0",
+      "sequence": [["land", 140], ["roar0", 130], ["roar1", 110], ["roar0", 110], ["roar1", 110], ["roar0", 110], ["roar1", 110], ["roar0", 350]]
+    },
+    "exit": {
+      "sequence": [["land", 130], ["jump", 390]],
+      "motion": [{ "t": 0, "x": 0, "y": 0 }, { "t": 130, "x": 0, "y": 0 }, { "t": 520, "x": 26, "y": "top", "ease": "out" }]
+    }
+  }
+}

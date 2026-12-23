@@ -1,0 +1,53 @@
+{
+  "id": "thor",
+  "name": "Thor",
+  "sheet": "sheet.png",
+  "frameWidth": 80,
+  "frameHeight": 64,
+  "anchor": [40, 60],
+  "headTop": 41,
+  "signatureIncludesEntrance": false,
+  "frames": ["idle0", "idle1", "idle2", "blink", "fly", "land", "raise0", "raise1", "glow", "strike", "cheer0", "cheer1"],
+  "states": {
+    "idle": {
+      "loop": true,
+      "sequence": [["idle0", 380], ["idle1", 380], ["idle2", 380], ["idle1", 380], ["idle0", 380], ["blink", 130]]
+    },
+    "entrance": {
+      "poster": "land",
+      "sequence": [["fly", 560], ["land", 240], ["idle0", 100]],
+      "motion": [{ "t": 0, "x": 46, "y": "top" }, { "t": 560, "x": 0, "y": 0, "ease": "in" }],
+      "cues": [
+        { "t": 560, "shake": 1.5 },
+        { "t": 560, "particles": { "at": [0, -1], "count": 12, "colors": ["#8f9ac0", "#5d6890", "#9cf0ff"], "speed": 40, "angle": [180, 360], "gravity": 70, "life": 450 } }
+      ]
+    },
+    "action": {
+      "poster": "strike",
+      "sequence": [["raise0", 160], ["raise1", 240], ["glow", 110], ["raise1", 90], ["glow", 110], ["raise1", 60], ["glow", 380], ["strike", 620]],
+      "overlays": [
+        { "type": "glow", "attach": [11, -46], "radius": 15, "color": "#4fc6ff", "from": 400 },
+        { "type": "emitter", "from": 400, "until": 1150, "every": 45, "particles": { "at": [11, -46], "count": 1, "colors": ["#ffffff", "#9cf0ff", "#4fc6ff"], "speed": 34, "life": 320 } }
+      ],
+      "cues": [
+        { "t": 1120, "sound": "lightning" },
+        { "t": 1150, "bolt": { "to": [11, -48], "color": "#9cf0ff", "duration": 420 } },
+        { "t": 1150, "flash": { "color": "#d8f4ff", "alpha": 0.5, "duration": 320 } },
+        { "t": 1150, "shake": 2 },
+        { "t": 1150, "particles": { "at": [11, -46], "count": 26, "colors": ["#ffffff", "#9cf0ff", "#4fc6ff", "#ffe27a"], "speed": 85, "gravity": 70, "life": 620 } }
+      ]
+    },
+    "reaction": {
+      "poster": "cheer1",
+      "sequence": [["cheer0", 150], ["cheer1", 190], ["cheer0", 150], ["cheer1", 190], ["cheer0", 150], ["cheer1", 420], ["raise0", 110]],
+      "motion": [
+        { "t": 0, "x": 0, "y": 0 }, { "t": 150, "x": 0, "y": 0 }, { "t": 245, "x": 0, "y": -5, "ease": "out" }, { "t": 340, "x": 0, "y": 0, "ease": "in" },
+        { "t": 490, "x": 0, "y": 0 }, { "t": 585, "x": 0, "y": -5, "ease": "out" }, { "t": 680, "x": 0, "y": 0, "ease": "in" }
+      ]
+    },
+    "exit": {
+      "sequence": [["raise1", 130], ["fly", 370]],
+      "motion": [{ "t": 0, "x": 0, "y": 0 }, { "t": 130, "x": 0, "y": 0 }, { "t": 500, "x": 34, "y": "top", "ease": "in" }]
+    }
+  }
+}

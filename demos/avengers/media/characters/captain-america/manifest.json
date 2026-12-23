@@ -1,0 +1,46 @@
+{
+  "id": "captain-america",
+  "name": "Captain America",
+  "sheet": "sheet.png",
+  "frameWidth": 80,
+  "frameHeight": 64,
+  "anchor": [40, 60],
+  "headTop": 41,
+  "signatureIncludesEntrance": false,
+  "frames": ["idle0", "idle1", "idle2", "blink", "run0", "run1", "run2", "prep", "throw", "wait", "catch", "salute"],
+  "states": {
+    "idle": {
+      "loop": true,
+      "sequence": [["idle0", 560], ["idle1", 460], ["idle0", 560], ["idle1", 460], ["blink", 130], ["idle2", 720]]
+    },
+    "entrance": {
+      "loop": true,
+      "duration": 720,
+      "poster": "idle0",
+      "sequence": [["run0", 90], ["run1", 90], ["run2", 90], ["run1", 90]],
+      "motion": [{ "t": 0, "x": "right", "y": 0 }, { "t": 720, "x": 0, "y": 0 }]
+    },
+    "action": {
+      "poster": "prep",
+      "sequence": [["prep", 420], ["throw", 260], ["wait", 740]],
+      "cues": [
+        { "t": 420, "sound": "shield" },
+        { "t": 420, "projectile": { "sprite": "shield", "from": [-26, -26], "to": [-22, -27], "distance": 130, "arc": 12, "duration": 1000, "trail": "#9fb6ea" } }
+      ]
+    },
+    "reaction": {
+      "poster": "salute",
+      "sequence": [["catch", 420], ["idle0", 130], ["salute", 800], ["idle0", 80]],
+      "motion": [{ "t": 0, "x": 3, "y": 0 }, { "t": 160, "x": 0, "y": 0, "ease": "out" }],
+      "cues": [
+        { "t": 0, "particles": { "at": [-22, -27], "count": 10, "colors": ["#ffffff", "#ffe27a", "#9fb6ea"], "speed": 48, "life": 380 } }
+      ]
+    },
+    "exit": {
+      "loop": true,
+      "duration": 480,
+      "sequence": [["run0", 75, "flip"], ["run1", 75, "flip"], ["run2", 75, "flip"], ["run1", 75, "flip"]],
+      "motion": [{ "t": 0, "x": 0, "y": 0 }, { "t": 480, "x": "right", "y": 0, "ease": "in" }]
+    }
+  }
+}

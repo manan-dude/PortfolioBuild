@@ -1,0 +1,57 @@
+{
+  "id": "spiderman",
+  "name": "Spider-Man",
+  "sheet": "sheet.png",
+  "frameWidth": 80,
+  "frameHeight": 64,
+  "anchor": [40, 60],
+  "headTop": 41,
+  "bubbleLift": 14,
+  "signatureIncludesEntrance": true,
+  "frames": ["idle0", "idle1", "idle2", "blink", "slide0", "slide1", "hang0", "hang1", "crouch", "thumb0", "thumb1", "leap"],
+  "states": {
+    "idle": {
+      "loop": true,
+      "sequence": [["idle0", 520], ["idle1", 420], ["idle0", 520], ["idle1", 420], ["blink", 130], ["idle1", 420], ["idle2", 700]]
+    },
+    "entrance": {
+      "loop": true,
+      "duration": 950,
+      "poster": "hang0",
+      "sequence": [["slide0", 130], ["slide1", 130]],
+      "motion": [{ "t": 0, "x": 0, "y": "top" }, { "t": 200, "x": 0, "y": "top" }, { "t": 950, "x": 0, "y": -14, "ease": "out" }],
+      "overlays": [{ "type": "line", "attach": [7, -41], "color": "#eef3fb" }],
+      "cues": [
+        { "t": 0, "sound": "web-swing" },
+        { "t": 250, "particles": { "at": [7, -44], "count": 6, "colors": ["#ffffff", "#a9b4cc"], "speed": 22, "gravity": 30, "life": 450 } }
+      ]
+    },
+    "action": {
+      "loop": true,
+      "duration": 1150,
+      "poster": "hang1",
+      "sequence": [["hang0", 260], ["hang1", 260]],
+      "motion": [
+        { "t": 0, "x": 0, "y": -14 },
+        { "t": 280, "x": -3, "y": -13, "ease": "inOut" },
+        { "t": 700, "x": 3, "y": -13, "ease": "inOut" },
+        { "t": 980, "x": 0, "y": -14, "ease": "inOut" },
+        { "t": 1150, "x": 0, "y": 0, "ease": "in" }
+      ],
+      "overlays": [{ "type": "line", "attach": [7, -41], "color": "#eef3fb", "until": 980 }]
+    },
+    "reaction": {
+      "poster": "thumb1",
+      "sequence": [["crouch", 150], ["idle0", 110], ["thumb0", 110], ["thumb1", 1000], ["thumb0", 100]],
+      "cues": [
+        { "t": 0, "particles": { "at": [0, -1], "count": 7, "colors": ["#8f9ac0", "#5d6890"], "speed": 26, "angle": [180, 360], "gravity": 60, "life": 380 } },
+        { "t": 420, "particles": { "at": [-15, -36], "count": 6, "colors": ["#ffe27a", "#ffffff"], "speed": 26, "life": 420 } }
+      ]
+    },
+    "exit": {
+      "sequence": [["crouch", 110], ["leap", 380]],
+      "motion": [{ "t": 0, "x": 0, "y": 0 }, { "t": 110, "x": 0, "y": 0 }, { "t": 490, "x": 0, "y": "top", "ease": "in" }],
+      "overlays": [{ "type": "line", "attach": [7, -46], "color": "#eef3fb", "from": 110 }]
+    }
+  }
+}

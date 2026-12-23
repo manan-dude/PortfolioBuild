@@ -1,0 +1,51 @@
+{
+  "id": "ironman",
+  "name": "Iron Man",
+  "sheet": "sheet.png",
+  "frameWidth": 80,
+  "frameHeight": 64,
+  "anchor": [40, 60],
+  "headTop": 41,
+  "signatureIncludesEntrance": true,
+  "frames": ["idle0", "idle1", "idle2", "blink", "fly0", "fly1", "land0", "land1", "rise", "aim"],
+  "states": {
+    "idle": {
+      "loop": true,
+      "sequence": [["idle0", 600], ["idle1", 480], ["idle0", 600], ["blink", 110], ["idle0", 400], ["idle2", 700]]
+    },
+    "entrance": {
+      "loop": true,
+      "duration": 1000,
+      "poster": "fly0",
+      "sequence": [["fly0", 60], ["fly1", 60]],
+      "motion": [{ "t": 0, "x": -26, "y": "top" }, { "t": 650, "x": 0, "y": -20, "ease": "out" }, { "t": 820, "x": 0, "y": -22, "ease": "inOut" }, { "t": 1000, "x": 0, "y": 0, "ease": "in" }],
+      "overlays": [
+        { "type": "glow", "attach": [0, 2], "radius": 12, "color": "#4fc6ff" },
+        { "type": "emitter", "every": 40, "particles": { "at": [0, 4], "count": 2, "colors": ["#ffffff", "#9cf0ff", "#3cc4ee"], "speed": 30, "angle": [50, 130], "life": 300 } }
+      ],
+      "cues": [{ "t": 450, "sound": "repulsor" }]
+    },
+    "action": {
+      "poster": "land1",
+      "sequence": [["land0", 120], ["land1", 160], ["land0", 90], ["land1", 750]],
+      "overlays": [{ "type": "glow", "attach": [18, -20], "radius": 9, "color": "#4fc6ff" }],
+      "cues": [
+        { "t": 0, "shake": 2 },
+        { "t": 0, "ring": { "at": [0, -1], "radius": 34, "color": "#9cf0ff", "duration": 380 } },
+        { "t": 0, "particles": { "at": [0, -1], "count": 22, "colors": ["#8f9ac0", "#5d6890", "#9cf0ff", "#ffffff"], "speed": 62, "angle": [180, 360], "gravity": 85, "life": 620 } }
+      ]
+    },
+    "reaction": {
+      "poster": "aim",
+      "sequence": [["rise", 180], ["idle0", 120], ["aim", 850], ["idle0", 80]],
+      "overlays": [{ "type": "glow", "attach": [-19, -25], "radius": 9, "color": "#4fc6ff", "from": 300, "until": 1150 }]
+    },
+    "exit": {
+      "loop": true,
+      "duration": 520,
+      "sequence": [["fly0", 60], ["fly1", 60]],
+      "motion": [{ "t": 0, "x": 0, "y": 0 }, { "t": 140, "x": 0, "y": -4, "ease": "out" }, { "t": 520, "x": -12, "y": "top", "ease": "in" }],
+      "overlays": [{ "type": "emitter", "every": 40, "particles": { "at": [0, 4], "count": 2, "colors": ["#ffffff", "#9cf0ff", "#3cc4ee"], "speed": 30, "angle": [50, 130], "life": 260 } }]
+    }
+  }
+}
