@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TalentRank | Live demo</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#e9f0ea;--ink:#10291f;--soft:#4b6357;--green:#0b7a4b;--red:#b3261e;--line:#b9cbbf}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Bricolage Grotesque",sans-serif}
+.wrap{max-width:1080px;margin:auto;padding:20px 24px 48px}
+h1{font-size:clamp(1.9rem,5vw,2.9rem);font-weight:800;line-height:1.05;letter-spacing:-.02em}
+h2{font-size:1.6rem;margin:44px 0 12px}
+.top p{color:var(--soft);max-width:62ch;margin:6px 0 14px}a{color:var(--green);font-weight:600}
+.mode{display:inline-flex;border:2px solid var(--ink);border-radius:99px;overflow:hidden;margin-bottom:14px}
+.mode button{border:0;background:none;font:600 .95rem inherit;font-family:inherit;padding:8px 18px;cursor:pointer;color:var(--ink)}
+.mode [aria-pressed=true]{background:var(--ink);color:#fff}
+:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:28px}
+#list{position:relative;height:512px;list-style:none;padding:0}
+#list li{position:absolute;inset:0 0 auto;height:58px;background:#fff;border-radius:10px;padding:7px 14px;display:grid;grid-template-columns:28px minmax(0,1fr) 62px;gap:10px;align-items:center;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+#list li.trap{box-shadow:inset 5px 0 var(--red)}
+#list .n{font-weight:800;font-size:1.25rem}#list b,#list small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#list small{color:var(--soft)}.trap small{color:var(--red)!important}.s{text-align:right;font-weight:800;font-variant-numeric:tabular-nums}
+.knobs label{display:block;font-size:.92rem;font-weight:600;margin-bottom:9px}.knobs output{float:right;color:var(--green)}
+.knobs input{width:100%;accent-color:var(--green);display:block}.knobs button{font:inherit;font-weight:600;background:none;border:2px solid var(--ink);border-radius:99px;padding:5px 14px;cursor:pointer}
+.off{opacity:.4}
+.funnel{display:flex;align-items:center;gap:6px}.funnel div{background:var(--green);color:#fff;border-radius:10px;padding:12px 16px;min-width:0}
+.funnel div:nth-child(1){flex:5}.funnel div:nth-child(2){flex:3}.funnel div:nth-child(3){flex:2;background:var(--ink)}.funnel b{display:block;font-size:1.5rem}
+footer{color:var(--soft);font-size:.9rem;margin-top:36px;border-top:2px solid var(--line);padding-top:12px}
+@media(max-width:640px){.wrap{padding:14px 14px 36px}.grid{grid-template-columns:minmax(0,1fr)}.funnel{flex-direction:column;align-items:stretch}}
+@media(prefers-reduced-motion:reduce){#list li{transition:none}}
+</style></head><body><div class="wrap">
+<div class="top"><h1>TalentRank</h1><p>Ranks people on what they have done, not the keywords they list. Switch between the two and watch the fakes drop. The job: Senior AI Engineer.</p></div>
+<div class="mode"><button id="kw" aria-pressed="true">Keyword match</button><button id="tr" aria-pressed="false">TalentRank</button></div>
+<div class="grid"><ol id="list"></ol><div class="knobs" id="knobs"></div></div>
+<h2>100,000 people in about 3 minutes</h2>
+<div class="funnel"><div><b>100,000</b>quick text filter</div><div><b>2,500</b>meaning, history and fit</div><div><b>100</b>ranked with reasons</div></div>
+<p style="margin-top:12px">It runs on a laptop processor with no internet and no GPU. In the full run, none of the planted fake profiles reached the top 100.</p>
+<footer>The candidates and their signal scores here are made up. The weights and penalties are the project's own. <a href="https://github.com/manan-dude/Intelligent-Candidate-Discovery" target="_blank" rel="noopener">View the code</a></footer>
+</div><script>
+const NAMES = { domain: 'Relevant work', role: 'Job titles', semantic: 'Meaning match', experience: 'Experience', company: 'Product companies', behavioral: 'Likely to reply' };
+const START = { domain: 30, role: 20, semantic: 15, experience: 12, company: 11, behavioral: 12 };
+// title, keyword score, six signals in the order above, penalty, reason
+const PEOPLE = [
+  ['Marketing Manager, 7 years', .97, [.30, .08, .62, 1, .85, .8], .30, 'Lists RAG, LoRA and Pinecone, but never held an AI role'],
+  ['Recommendation Engineer, 6 years', .95, [.95, 1, .9, 1, .85, .8], .04, 'Claims 88 months of Pinecone in a 6-year career'],
+  ['Graphic Designer, 5 years', .91, [.25, .08, .55, .85, .5, .7], .30, 'AI skills listed, none used at work'],
+  ['LangChain Developer, 3 years', .86, [.45, .72, .7, .4, .5, .9], .60, 'Framework tutorials, no search or evaluation work'],
+  ['Search Engineer, 7 years', .74, [.94, .95, .88, 1, .85, .86], 1, 'Built search and ranking at a product company'],
+  ['ML Engineer, 6 years', .69, [.90, .95, .84, 1, .85, .78], 1, 'Shipped embeddings and ranking to production'],
+  ['Senior Data Scientist, 8 years', .61, [.82, .85, .8, 1, .85, .7], 1, 'Search quality work, 60-day notice'],
+  ['Backend Engineer, 6 years', .38, [.55, .55, .5, 1, .85, .92], 1, 'Ran vector search services, light on modelling'],
+];
+const $ = (id) => document.getElementById(id);
+let smart = false, weights = { ...START };
+const rows = PEOPLE.map(([title]) => { const li = document.createElement('li'); li.innerHTML = `<span class="n"></span><span><b>${title}</b><small></small></span><span class="s"></span>`; $('list').append(li); return li; });
+for (const key in NAMES) $('knobs').insertAdjacentHTML('beforeend', `<label>${NAMES[key]}<output></output><input type="range" min="0" max="50" data-key="${key}"></label>`);
+$('knobs').insertAdjacentHTML('beforeend', '<button>Reset weights</button>');
+function draw() {
+  const keys = Object.keys(NAMES), sum = keys.reduce((s, k) => s + weights[k], 0) || 1;
+  const scores = PEOPLE.map(([, kw, signals, penalty]) => smart ? penalty * keys.reduce((s, k, i) => s + weights[k] * signals[i], 0) / sum : kw);
+  const order = scores.map((_, i) => i).sort((a, b) => scores[b] - scores[a]);
+  order.forEach((i, place) => {
+    const li = rows[i], [, , , penalty, why] = PEOPLE[i];
+    li.style.transform = `translateY(${place * 64}px)`;
+    li.className = smart && penalty < 1 ? 'trap' : '';
+    li.querySelector('.n').textContent = place + 1;
+    li.querySelector('small').textContent = smart ? why : `${Math.round(PEOPLE[i][1] * 100)}% of the keywords found`;
+    li.querySelector('.s').textContent = scores[i].toFixed(2);
+  });
+  $('knobs').querySelectorAll('input').forEach((el) => { el.value = weights[el.dataset.key]; el.disabled = !smart; el.previousElementSibling.textContent = Math.round(weights[el.dataset.key] / sum * 100) + '%'; });
+  $('knobs').className = smart ? 'knobs' : 'knobs off';
+  $('kw').setAttribute('aria-pressed', !smart); $('tr').setAttribute('aria-pressed', smart);
+}
+$('kw').onclick = () => { smart = false; draw(); };
+$('tr').onclick = () => { smart = true; draw(); };
+$('knobs').oninput = ({ target }) => { weights[target.dataset.key] = +target.value; draw(); };
+$('knobs').querySelector('button').onclick = () => { weights = { ...START }; smart = true; draw(); };
+draw();
+</script></body></html>

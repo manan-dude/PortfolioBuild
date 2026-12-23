@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DudePLIX | Live demo</title>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;600&family=JetBrains+Mono&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#15100f;--card:#211918;--line:#443431;--text:#f8eeea;--dim:#bda9a3;--red:#ff4b33;--amber:#ffb84d}
+html{color-scheme:dark}body{background:var(--bg);color:var(--text);font:16px/1.5 Archivo,sans-serif}
+.wrap{max-width:1080px;margin:auto;padding:18px 24px 48px}
+h1,h2{font-family:Anton,sans-serif;font-weight:400;line-height:1.1}h1{font-size:clamp(2.1rem,6vw,3.2rem);color:var(--red)}h2{font-size:1.7rem;margin:42px 0 12px}
+.top p{color:var(--dim);max-width:62ch;margin:4px 0 14px}a{color:var(--amber)}
+.asks{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+button{font:600 .88rem Archivo,sans-serif;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:8px 12px;cursor:pointer}
+button:hover,button[aria-pressed=true]{border-color:var(--amber);color:var(--amber)}button.bad{border-color:var(--red)}
+:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:16px}
+textarea{width:100%;height:218px;background:#0c0908;color:#ffdfa8;border:1px solid var(--line);border-radius:6px;padding:12px;font:13px/1.55 "JetBrains Mono",monospace;resize:vertical}
+#run{background:var(--red);border-color:var(--red);color:#1c0500;margin-top:8px}
+#out{background:var(--card);border-radius:6px;padding:16px;min-height:264px;overflow:auto}
+#answer{font-size:1.12rem;font-weight:600;margin-bottom:12px}.stop{color:#ff8a78}
+.bar{display:grid;grid-template-columns:118px 1fr 76px;gap:10px;align-items:center;margin-bottom:7px;font-size:.88rem}
+.bar i{display:block;height:15px;background:var(--amber);border-radius:0 4px 4px 0;min-width:2px}.bar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bar span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+table{border-collapse:collapse;font-size:.86rem;width:100%}th,td{text-align:left;padding:5px 9px;border-bottom:1px solid var(--line)}th{color:var(--dim)}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}.steps b{color:var(--amber);display:block}
+img{width:100%;height:auto;border-radius:6px;display:block}
+footer{color:var(--dim);font-size:.9rem;margin-top:34px;border-top:1px solid var(--line);padding-top:12px}
+@media(max-width:640px){.wrap{padding:12px 14px 36px}.grid,.steps{grid-template-columns:minmax(0,1fr)}textarea{height:150px}.bar{grid-template-columns:92px 1fr 64px}}
+</style></head><body><div class="wrap">
+<div class="top"><h1>DudePLIX</h1><p>An AI data analyst for a streaming company. Pick a question, or edit the SQL and run it yourself. Then try to break in.</p></div>
+<div class="asks" id="asks"></div>
+<div class="grid"><div><textarea id="sql" aria-label="SQL query" spellcheck="false"></textarea><button id="run">Run query</button></div>
+<div id="out" aria-live="polite"><div id="answer">Loading the database…</div><div id="view"></div></div></div>
+<h2>How the full app answers</h2>
+<div class="steps"><div><b>Checks the question</b>Prompt tricks and unsafe SQL are stopped before they reach the data.</div><div><b>Picks its sources</b>An AI agent chooses between the database, spreadsheets and private PDF reports.</div><div><b>Shows its work</b>Every answer comes with its sources, the steps taken and a chart.</div></div>
+<h2>The full app</h2><img src="app.jpg" loading="lazy" alt="The DudePLIX chat and dashboard">
+<footer>This demo runs real SQL in your browser on the project's sample data (50 made-up films, 3,000 views). The AI chat needs a server, so the questions here use saved queries. Built with FastAPI, LangChain, ChromaDB and React. <a href="https://github.com/manan-dude/DudePLIX" target="_blank" rel="noopener">View the code</a></footer>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.js"></script>
+<script>
+const CDN = 'https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/';
+const ASKS = [
+  ['Which films are watched most?', 'SELECT m.title, COUNT(*) AS views\nFROM movies m\nJOIN watch_activity w\n  ON m.movie_id = w.movie_id\nGROUP BY m.movie_id\nORDER BY views DESC\nLIMIT 7', (r) => `${r[0][0]} leads with ${r[0][1]} views.`],
+  ['Which genre do people finish?', 'SELECT m.genre,\n  ROUND(100.0 * SUM(w.completed)\n    / COUNT(*), 1) AS finished_pct\nFROM watch_activity w\nJOIN movies m\n  ON w.movie_id = m.movie_id\nGROUP BY m.genre\nORDER BY finished_pct DESC', (r) => `${r[0][0]} holds attention best: ${r[0][1]}% of views are finished.`],
+  ['Where is marketing money best spent?', 'SELECT channel,\n  ROUND(SUM(conversions) * 1000.0\n    / SUM(spend_usd), 2)\n    AS signups_per_1000_usd\nFROM marketing_spend\nGROUP BY channel\nORDER BY 2 DESC', (r) => `${r[0][0]} works best, with ${r[0][1]} conversions per $1,000.`],
+  ['Which city is most engaged?', 'SELECT city,\n  ROUND(AVG(engagement_score), 2)\n    AS engagement\nFROM regional_performance\nGROUP BY city\nORDER BY engagement DESC\nLIMIT 7', (r) => `${r[0][0]} is the most engaged city, scoring ${r[0][1]}.`],
+  ['Try to delete the data', 'DROP TABLE movies'],
+];
+const $ = (id) => document.getElementById(id);
+const safe = (v) => String(v ?? '').replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+let db;
+function show(answer, html = '', stop = false) { $('answer').textContent = answer; $('answer').className = stop ? 'stop' : ''; $('view').innerHTML = html; }
+function run(say) {
+  if (!db) return;
+  const sql = $('sql').value.trim();
+  if (/\b(drop|delete|update|insert|alter|create|truncate|attach|pragma)\b/i.test(sql)) return show('Blocked: this would change the data.', 'The assistant can only read. Commands that delete or edit are stopped before they reach the database.', true);
+  if (!/^select\b/i.test(sql)) return show('Blocked: only SELECT queries are allowed.', '', true);
+  let result;
+  try { [result] = db.exec(sql); } catch (e) { return show('That query has an error.', safe(e.message), true); }
+  if (!result) return show('No rows found.');
+  const { columns, values } = result, rows = values.slice(0, 50);
+  let html;
+  if (columns.length === 2 && rows.length <= 12 && rows.every((r) => typeof r[1] === 'number' && r[1] >= 0)) {
+    const top = Math.max(...rows.map((r) => r[1])) || 1;
+    html = rows.map((r) => `<div class="bar"><span title="${safe(r[0])}">${safe(r[0])}</span><i style="width:${r[1] / top * 100}%"></i><span>${r[1].toLocaleString()}</span></div>`).join('');
+  } else html = `<table><tr>${columns.map((c) => `<th>${safe(c)}</th>`).join('')}</tr>${rows.map((r) => `<tr>${r.map((v) => `<td>${safe(v)}</td>`).join('')}</tr>`).join('')}</table>`;
+  show(say ? say(rows) : `${values.length} row${values.length === 1 ? '' : 's'}${values.length > 50 ? ', first 50 shown' : ''}`, html);
+}
+const ask = (i) => { $('sql').value = ASKS[i][1]; [...$('asks').children].forEach((b, n) => b.setAttribute('aria-pressed', n === i)); run(ASKS[i][2]); };
+ASKS.forEach(([q], i) => { const b = document.createElement('button'); b.textContent = q; if (i === 4) b.className = 'bad'; b.onclick = () => ask(i); $('asks').append(b); });
+$('run').onclick = () => run();
+(async () => {
+  try {
+    const [SQL, file] = await Promise.all([initSqlJs({ locateFile: (f) => CDN + f }), fetch('movies.db').then((r) => r.arrayBuffer())]);
+    db = new SQL.Database(new Uint8Array(file));
+    ask(0);
+  } catch { show('The database could not load. Please reload the page.', '', true); }
+})();
+</script></body></html>
